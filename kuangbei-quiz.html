@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>狂背串讲｜全量自测题库</title>
+<style>
+:root{--bg:#f6f7fb;--paper:#fff;--ink:#202532;--muted:#687083;--line:#e3e6ee;--accent:#e88b42;--soft:#fff0df;--good:#217a53;--bad:#b53b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans SC",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:20px max(18px,calc((100vw - 1080px)/2));position:sticky;top:0;z-index:3}
+h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}header p{margin:0;color:var(--muted)}
+main{max-width:1080px;margin:22px auto;padding:0 16px 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
+aside,.panel,.question{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+aside{padding:16px;height:max-content;position:sticky;top:120px}aside h2{font-size:16px;margin:0 0 10px}
+.filters{display:grid;gap:8px}.filters button,.action{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.filters button.active{background:var(--soft);border-color:#edb47e;font-weight:700}
+.small{font-size:13px;color:var(--muted)}.progress{height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+.content{min-width:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar select,.toolbar input{min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;font:inherit}
+.question{padding:22px;margin-bottom:14px}.qmeta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.pill{background:#f1f3f7;border-radius:99px;padding:2px 9px}.question h2{font-size:19px;line-height:1.5;margin:12px 0}
+.options{display:grid;gap:8px;margin:14px 0}.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer}.opt input{margin-top:6px;accent-color:var(--accent)}.opt.correct{border-color:#8bc8aa;background:#effaf4}.opt.wrong{border-color:#e3a0a0;background:#fff2f2}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.action{background:#fff;text-align:center}.action.primary{background:#202532;color:white;border-color:#202532}.feedback{margin-top:14px;padding:14px;border-radius:12px;background:#f5f6fa;display:none}.feedback.show{display:block}.feedback.good{background:#effaf4}.feedback.bad{background:#fff2f2}.feedback strong{display:block;margin-bottom:4px}
+.end{text-align:center;padding:18px;color:var(--muted)}.empty{padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:760px){main{grid-template-columns:1fr;margin-top:12px}aside{position:static}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}header{position:static}.question{padding:16px}.toolbar>*{flex:1}}
+</style></head>
+<body>
+<header><h1>狂背串讲｜全量自测题库</h1><p>按原文专题组织 · 单选 / 多选 · 即时解析 · 错题复练</p></header>
+<main><aside><h2>专题筛选</h2><div class="filters" id="filters"></div><div class="progress"><span id="progressBar"></span></div><div class="small" id="stats">正在载入题库</div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><button class="action" id="wrongOnly" style="width:100%">只练错题</button><button class="action" id="reset" style="width:100%;margin-top:8px">重置本次进度</button><p class="small">答案与解析按题目逐项核对。原资料中存在 OCR 错字或表述不清处时，不将疑点静默改成确定结论。</p></aside>
+<section class="content"><div class="toolbar"><input id="search" placeholder="搜索考点 / 酶名 / 疾病"><select id="type"><option value="all">全部题型</option><option value="单选">单选题</option><option value="多选">多选题</option></select><select id="order"><option value="seq">按原文专题</option><option value="random">随机顺序</option><option value="wrong">错题优先</option></select></div><div id="list"></div></section></main>
+<script>
+const Q = [
+{c:"生化｜循环大串讲",t:"单选",q:"三羧酸循环中，发生底物水平磷酸化的反应是？",o:["柠檬酸→异柠檬酸","琥珀酰CoA→琥珀酸","琥珀酸→延胡索酸","苹果酸→草酰乙酸"],a:[1],e:"原文将琥珀酰CoA转为琥珀酸列为三羧酸循环唯一一次底物水平磷酸化，可生成GTP/ATP。"},
+{c:"生化｜循环大串讲",t:"多选",q:"关于三羧酸循环，符合原文的有：",o:["是三大营养物质最终代谢去路及联系枢纽","在线粒体进行","有2次脱羧、4次脱氢","琥珀酸脱氢酶受丙二酸竞争性抑制","原文提示脱羧碳来源于草酰乙酸"],a:[0,1,2,3,4],e:"原文列出1次底物水平磷酸化、2次脱羧、3个关键酶、4次脱氢，其中1次生成FADH₂。"},
+{c:"生化｜循环大串讲",t:"多选",q:"关于代谢循环的功能，正确的有：",o:["柠檬酸-丙酮酸循环将乙酰CoA从线粒体带到胞浆","乳酸循环又称Cori循环","丙氨酸-葡萄糖循环可将肌肉的氨运至肝","鸟氨酸循环将氨转为尿素","γ-谷氨酰基循环协助吸收氨基酸"],a:[0,1,2,3,4],e:"以上功能均见原文循环大串讲。"},
+{c:"生化｜循环大串讲",t:"多选",q:"关于尿素循环与氨运输，正确的有：",o:["尿素循环涉及肝线粒体和胞浆","肝功能严重损伤可致尿素循环障碍和高血氨","OCT遗传缺陷可导致高血氨","运输氨的形式包括丙氨酸和谷氨酰胺","SAM循环负责把氨直接转为尿素"],a:[0,1,2,3],e:"SAM循环提供活性甲基；氨转为尿素属于鸟氨酸循环。"},
+{c:"生化｜循环大串讲",t:"多选",q:"关于胆汁酸和胆素原的肠肝循环，正确的有：",o:["结合型胆汁酸主要在回肠重吸收","胆素原大部分随粪便排出并接触空气形成粪胆素","少部分胆素原被重吸收入肝后可再次排入肠道","少部分胆素原进入尿液并形成尿胆素","原文将粪胆素与粪便颜色联系起来"],a:[0,1,2,3,4],e:"原文分别说明胆汁酸的回肠重吸收，以及胆素原在粪便、肠肝循环和尿液中的去路。"},
+{c:"生化｜循环大串讲",t:"多选",q:"关于G蛋白循环与Q循环，正确的有：",o:["G蛋白/RAS结合GTP时有活性","G蛋白自身有GTP酶活性","霍乱毒素抑制G蛋白GTP酶，使其持续活化并使cAMP升高","CoQ是双电子传递体，Cyt c是单电子载体","复合体Ⅲ通过Q循环将电子由QH₂传递给Cyt c"],a:[0,1,2,3,4],e:"这组考点集中考查活性状态、霍乱毒素作用和电子载体差异。"},
+{c:"生化｜关键酶",t:"多选",q:"关于糖酵解调控酶，正确的有：",o:["己糖激酶受G-6-P抑制","肝葡萄糖激酶为Ⅳ型同工酶且Km较高","PFK-1最强激活剂为F-2,6-BP","PFK-1受ATP、柠檬酸抑制","丙酮酸激酶受ATP、丙氨酸抑制并受F-1,6-DP激活"],a:[0,1,2,3,4],e:"原文特别强调PFK-1是糖酵解最重要的调控酶，并列出其激活剂与抑制剂。"},
+{c:"生化｜关键酶",t:"多选",q:"关于丙酮酸脱氢酶复合体，正确的有：",o:["催化丙酮酸脱羧生成乙酰CoA","需要TPP（VitB₁）","需要FAD（VitB₂）","需要NAD（VitPP）和CoA（VitB₅）","原文还列出Mg²⁺和硫辛酸"],a:[0,1,2,3,4],e:"按原文辅因子清单记忆，不要漏掉硫辛酸和Mg²⁺。"},
+{c:"生化｜关键酶",t:"多选",q:"关于糖异生关键酶，正确的有：",o:["丙酮酸羧化酶位于线粒体","丙酮酸羧化酶需要生物素","乙酰CoA可激活丙酮酸羧化酶","果糖双磷酸酶-1受F-1,6-DP和F-2,6-DP抑制","肌肉缺乏G-6-P酶"],a:[0,1,2,3,4],e:"原文将丙酮酸羧化酶、PEP羧激酶、果糖双磷酸酶-1和G-6-P酶列为糖异生关键环节。"},
+{c:"生化｜关键酶",t:"多选",q:"关于脂质代谢关键酶，正确的有：",o:["乙酰CoA羧化酶是脂肪酸合成关键酶","丙二酰CoA抑制肉碱脂酰转移酶Ⅰ","HSL参与脂肪动员","胰岛素抑制脂解","HMG-CoA还原酶是胆固醇合成关键酶，受他汀类抑制"],a:[0,1,2,3,4],e:"原文分别列出脂肪酸合成、β氧化入口、脂肪动员及胆固醇合成的关键酶。"},
+{c:"生化｜关键酶",t:"多选",q:"关于氨基酸代谢酶，正确的有：",o:["谷氨酸脱氢酶可利用NAD⁺和NADP⁺","谷氨酸脱羧生成GABA","氨基酸脱羧酶辅因子为磷酸吡哆醛（VitB₆）","ADA缺乏可致联合免疫缺陷综合征","鸟氨酸脱羧形成的多胺可作为肿瘤辅助诊断线索"],a:[0,1,2,3,4],e:"注意区分谷氨酸脱氢酶（氧化脱氨）和谷氨酸脱羧酶（生成GABA）。"},
+{c:"生化｜关键酶",t:"多选",q:"关于嘌呤、嘧啶核苷酸合成，正确的有：",o:["PRPP参与嘌呤和嘧啶核苷酸从头合成","嘌呤从头合成首先形成IMP","HGPRT缺乏可致Lesch-Nyhan综合征","哺乳动物CPS-II以谷氨酰胺提供氮源","细菌天冬氨酸氨基甲酰转移酶受CTP抑制"],a:[0,1,2,3,4],e:"原文对比了嘌呤/嘧啶的从头合成和补救合成，需同时记酶、产物与缺陷后果。"},
+{c:"生化｜关键酶",t:"多选",q:"关于血红素合成，按原文正确的有：",o:["ALA合酶催化琥珀酰CoA与甘氨酸生成ALA","ALA合酶辅因子为磷酸吡哆醛（VitB₆）","ALA脱水酶可被铅抑制","亚铁螯合酶可被铅抑制","血红素加氧酶催化血红素转为胆绿素"],a:[0,1,2,3,4],e:"原文特别提醒：铅中毒抑制的酶不包括ALA合酶和血红素加氧酶。"},
+{c:"生化｜相似酶辨析",t:"多选",q:"关于相似酶辨析，正确的有：",o:["G-6-P脱氢酶是磷酸戊糖途径关键酶，缺乏可致蚕豆病","6-磷酸葡萄糖酸脱氢酶参与氧化脱羧，但不是该途径关键酶","苹果酸酶在柠檬酸-丙酮酸循环中产生NADPH","苹果酸脱氢酶在三羧酸循环中产生NADH","LCAT在血浆、ACAT在细胞内催化胆固醇酯化"],a:[0,1,2,3,4],e:"这题专门区分名称相似但定位、功能或产物不同的酶。"},
+{c:"生化｜酶抑制",t:"多选",q:"关于酶抑制作用，正确的有：",o:["竞争性抑制：Km升高、Vm不变","非竞争性抑制：Km不变、Vm降低","反竞争性抑制：Km降低、Vm降低","有机磷农药可与胆碱酯酶活性中心丝氨酸羟基结合","重金属离子、路易士气可作用于蛋白质巯基等"],a:[0,1,2,3,4],e:"按原文的抑制类型、结合对象和动力学变化对应记忆。"},
+{c:"生化｜代谢部位",t:"多选",q:"关于代谢部位，正确的有：",o:["糖酵解、糖原合成/分解、磷酸戊糖途径主要在胞浆","三羧酸循环和氧化磷酸化在线粒体","脂肪酸β氧化主要在线粒体","磷脂合成主要在滑面内质网","胆固醇合成涉及滑面内质网和胞浆"],a:[0,1,2,3,4],e:"原文按胞浆、线粒体、胞浆与线粒体以及其他细胞器归类。"},
+{c:"生化｜肝脏代谢",t:"多选",q:"关于肝脏代谢联系，原文支持的有：",o:["甘油可进入糖异生生成葡萄糖","长期饥饿或高脂状态下肝可生成酮体供肝外组织利用","肝参与尿素合成以处理氨","肝合成胆汁酸以促进脂质消化吸收","肝脏参与生物转化清除非营养物质"],a:[0,1,2,3,4],e:"原文用肝代谢图把糖、脂质、氨基酸、胆固醇/胆汁酸及酮体联系起来。"},
+{c:"生化｜维生素",t:"多选",q:"关于维生素与辅酶，正确的有：",o:["B₁形成TPP，参与α-酮酸脱羧","B₂形成FMN、FAD，参与氧化还原","B₃/PP形成NAD⁺、NADP⁺","B₅构成辅酶A并参与递酰基","B₇生物素参与丙酮酸羧化酶和乙酰CoA羧化酶反应"],a:[0,1,2,3,4],e:"这组题按维生素—活性形式—酶反应的链条考查。"},
+{c:"生化｜维生素",t:"多选",q:"关于维生素缺乏，正确的有：",o:["B₁缺乏可致脚气病及高排量心衰","长期异烟肼使用可导致B₆缺乏风险","叶酸缺乏可致巨幼细胞性贫血","B₁₂缺乏可致巨幼细胞性贫血","维生素K参与Ⅱ、Ⅶ、Ⅸ、Ⅹ因子的合成"],a:[0,1,2,3,4],e:"以原文维生素表为准；药物相关缺乏与辅因子功能均需记忆。"},
+{c:"生化｜基因大串讲",t:"多选",q:"关于原核与真核DNA复制，正确的有：",o:["原核结构基因通常连续，真核常有内含子","原核通常为单复制子，真核为多复制子","原核冈崎片段较长，真核较短","真核DNA聚合酶α参与引物合成","端粒酶含RNA模板并具有逆转录酶相关功能"],a:[0,1,2,3,4],e:"原文以复制子、冈崎片段、DNA聚合酶和端粒酶等项目进行对照。"},
+{c:"生化｜基因大串讲",t:"多选",q:"关于DNA聚合酶，正确的有：",o:["原核DNA聚合酶Ⅰ可参与引物切除和缺口填补","原核DNA聚合酶Ⅲ负责主要链延长","真核DNA聚合酶α具有引物合成功能","真核DNA聚合酶δ参与后随链延长","PCNA参与真核DNA复制过程"],a:[0,1,2,3,4],e:"按原文聚合酶功能对照，不要把原核与真核酶名混为一谈。"},
+{c:"生化｜基因大串讲",t:"多选",q:"关于转录与转录后加工，正确的有：",o:["原核启动子-35区常见序列为TTGACA","原核-10区为Pribnow盒","真核RNA聚合酶Ⅱ转录hnRNA","真核前体mRNA可加帽、加尾和剪接","真核前体tRNA加工可涉及3′端加CCA"],a:[0,1,2,3,4],e:"这些项目均来自原文原核/真核转录及RNA加工对照。"},
+{c:"生化｜基因大串讲",t:"多选",q:"关于翻译，正确的有：",o:["原核核糖体为70S，真核细胞质核糖体为80S","原核起始氨酰tRNA携带甲酰化甲硫氨酸","原核转录和翻译可同步进行","白喉毒素可使eEF2失活","原核SD序列参与核糖体定位起始密码子"],a:[0,1,2,3,4],e:"原文重点比较核糖体、起始氨基酸、转录翻译空间关系和延长因子。"},
+{c:"生化｜能量与化学修饰",t:"多选",q:"关于能量消耗，正确的有：",o:["糖原合成消耗ATP和UTP","磷脂合成消耗ATP和CTP","蛋白质合成需要ATP和GTP","糖异生中草酰乙酸转为PEP消耗GTP","G蛋白/RAS循环使用GTP"],a:[0,1,2,3,4],e:"按原文能量小结记忆各途径消耗的核苷三磷酸。"},
+{c:"生化｜甘氨酸与生物转化",t:"多选",q:"关于甘氨酸，正确的有：",o:["没有旋光性","属于非必需氨基酸","属于生糖氨基酸","参与嘌呤合成","可参与谷胱甘肽、结合型胆汁酸和第二相生物转化"],a:[0,1,2,3,4],e:"原文把甘氨酸与一碳单位、肌酸、嘌呤、胆汁酸、谷胱甘肽及结合反应联系起来。"},
+{c:"病理｜好发部位",t:"多选",q:"关于常考好发部位，正确的有：",o:["转移性钙化可见于胃、肾小管、血管和肺","A型胃炎好发胃底、胃体","B型胃炎好发胃窦","十二指肠溃疡好发十二指肠球部","前列腺癌好发外周带，前列腺增生好发移行带"],a:[0,1,2,3,4],e:"原文“好发部位”表需把疾病与解剖位置成对记忆。"},
+{c:"病理｜好发部位",t:"多选",q:"关于肺结核与消化道病变的好发部位，正确的有：",o:["原发型肺结核可在上叶下部、下叶上部近胸膜处","继发型肺结核常见于上叶尖后段、下叶背段和后基底段","胃溃疡、胃癌常见于胃窦小弯侧","肠结核好发回盲部","阿米巴痢疾可在盲肠和升结肠形成烧瓶状溃疡"],a:[0,1,2,3,4],e:"按原文好发部位表及溃疡表交叉考查。"},
+{c:"病理｜最常考点",t:"多选",q:"关于病理学“最”字考点，正确的有：",o:["营养不良性萎缩最先发生于脂肪","血栓形成最主要因素为内皮细胞损伤","炎症时液体、蛋白渗出的主要原因是血管通透性增加","急性炎症最先释放的介质包括组胺、5-HT","风湿性心内膜炎最常侵犯二尖瓣"],a:[0,1,2,3,4],e:"这题对应原文“最”字表中的萎缩、血栓、炎症介质及风湿性心内膜炎。"},
+{c:"病理｜最常考点",t:"多选",q:"关于肿瘤相关考点，正确的有：",o:["肺癌中原文列小细胞癌恶性程度最高","肺癌最常见大体类型为中央型","女性肺癌最常见组织学类型为腺癌","胃癌、大肠癌最常见组织学类型为腺癌","发病率最高且预后较好的甲状腺癌为乳头状癌"],a:[0,1,2,3,4],e:"注意区分大体类型、组织学类型、发生部位与恶性程度，不可互相替代。"},
+{c:"病理｜重要细胞",t:"多选",q:"关于病理学重要细胞，正确的有：",o:["乳腺癌可见肌上皮细胞缺失","前列腺癌可见基底细胞缺失","肌成纤维细胞促进伤口收缩","肝星状/贮脂细胞参与肝纤维化","毛玻璃样肝细胞与乙肝及HBsAg相关"],a:[0,1,2,3,4],e:"原文以细胞缺失、细胞来源及特征性病变建立对应关系。"},
+{c:"病理｜重要细胞",t:"多选",q:"关于炎症细胞与特殊现象，正确的有：",o:["中性粒细胞常见于多数细菌感染及化脓性炎","嗜酸性粒细胞常见于寄生虫和过敏","浆细胞可见于慢性炎症","小胶质细胞属于单核-巨噬细胞系统","原文将Burkitt淋巴瘤的星空现象与反应性巨噬细胞联系"],a:[0,1,2,3,4],e:"原文的细胞专题同时包含常见炎细胞、特殊细胞及病理现象。"},
+{c:"病理｜重要小体",t:"多选",q:"关于特殊小体，正确的有：",o:["Councilman小体与凋亡相关","Russell小体是浆细胞内免疫球蛋白蓄积","Mallory小体与酒精性肝病肝细胞中间丝改变相关","Call-Exner小体见于粒层细胞瘤","Negri小体与狂犬病相关"],a:[0,1,2,3,4],e:"按原文“小体”表记忆小体名称与疾病/细胞定位。"},
+{c:"病理｜溃疡辨析",t:"多选",q:"关于肠道溃疡形态，正确的有：",o:["肠结核常见环形/横形溃疡，长轴与肠长轴垂直","肠伤寒溃疡长轴与肠长轴平行","细菌性痢疾可形成表浅不规则地图状溃疡","阿米巴可形成口小底大的烧瓶状溃疡","克罗恩病后期可见节段性纵行裂隙状深溃疡"],a:[0,1,2,3,4],e:"溃疡题必须把好发部位、形态和长轴方向配套记忆。"},
+{c:"生理｜中枢定位",t:"多选",q:"关于下丘脑与中枢定位，正确的有：",o:["视上核、室旁核大细胞神经元合成ADH和催产素","下丘脑小细胞神经元合成下丘脑调节肽","视前区-下丘脑前部参与体温调节","下丘脑外侧区与摄食、摄水有关","下丘脑腹内侧核为饱食中枢"],a:[0,1,2,3,4],e:"按原文中枢小结区分核团、功能及激素类型。"},
+{c:"生理｜中枢定位",t:"多选",q:"关于语言中枢损伤，正确的有：",o:["Broca区损伤可致运动性失语","颞上回损伤可致感觉性失语","角回损伤可致失读症","额中回损伤可致失写症","弓状束损伤可致传导性失语及复述障碍"],a:[0,1,2,3,4],e:"此组考查解剖定位与功能缺失的一一对应。"},
+{c:"生理｜睡眠与记忆",t:"多选",q:"关于睡眠和记忆，正确的有：",o:["腹外侧视前区GABA能神经元促进慢波睡眠","脑桥头端被盖胆碱能神经元促进快波睡眠","海马与陈述性、长时程记忆形成有关","前额叶与短时程记忆有关","基底神经节、皮层小脑和感觉运动皮层参与非陈述性记忆"],a:[0,1,2,3,4],e:"原文按慢波/快波睡眠及陈述性/非陈述性/短时程记忆分组。"},
+{c:"生理｜肾脏自身调节",t:"多选",q:"关于肾脏自身调节与管球反馈，正确的有：",o:["近端小管对Na⁺和水的重吸收约占GFR的67%","GFR下降时致密斑Na⁺下降可促进入球小动脉舒张","肾素增加可使AngⅡ增加","AngⅡ可选择性收缩出球小动脉","原文给出的肾血流量/GFR相对稳定压力范围存在教材版本差异"],a:[0,1,2,3,4],e:"原文提示平均动脉压范围有70–180、80–180或80–160 mmHg等版本，题目不把范围写死为唯一值。"},
+{c:"生理｜跨膜转运",t:"多选",q:"关于跨膜转运，正确的有：",o:["NH₃可单纯扩散","NH₄⁺可通过Na⁺-NH₄⁺交换","多数细胞摄取葡萄糖为载体易化扩散","小肠和肾近端小管顶端膜摄取葡萄糖为Na⁺依赖继发性主动转运","小肠吸收寡肽为H⁺依赖继发性主动转运"],a:[0,1,2,3,4],e:"区分物质、转运部位、载体/离子依赖及主动转运类型。"},
+{c:"生理｜跨膜转运",t:"多选",q:"关于递质转运，正确的有：",o:["突触前膜再摄取递质常为Na⁺依赖继发性主动转运","阿米替林抑制突触前膜递质再摄取","突触囊泡膜递质转运与H⁺依赖反向转运有关","利血平抑制囊泡递质转运","递质释放通过出胞完成"],a:[0,1,2,3,4],e:"原文将突触前膜再摄取、囊泡膜转运和递质释放分别归类。"},
+{c:"生理｜肾脏与其他自身调节",t:"多选",q:"关于原文列出的自身调节现象，正确的有：",o:["异长调节符合Frank-Starling机制","前负荷在一定范围增加可使搏出量增加","血碘过高可产生Wolf-Chaikoff效应并抑制甲状腺激素合成","甘露醇可通过提高小管液溶质浓度产生渗透性利尿","达格列净通过抑制Na⁺-葡萄糖同向转运体发挥作用"],a:[0,1,2,3,4],e:"这些是原文“自身调节小结”中的不同系统例子。"},
+{c:"生理｜中枢与反射",t:"多选",q:"关于脑干、小脑及反射，正确的有：",o:["延髓含心血管和呼吸基本中枢","中脑参与瞳孔对光反射","切除前庭小脑可出现平衡障碍","脊髓小脑受损可出现共济失调和意向性震颤","皮层脊髓侧束受损可出现Babinski征阳性"],a:[0,1,2,3,4],e:"按原文中枢小结中的损伤定位与功能改变配对。"}
+];
+const categories=["全部专题",...new Set(Q.map(x=>x.c))];let current="全部专题",wrongOnly=false,seen=new Set(),wrong=new Set(),answers={};
+const $=id=>document.getElementById(id);
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}
+function filtered(){let a=Q.map((q,i)=>({...q,id:i})).filter(q=>(current==="全部专题"||q.c===current)&&(!wrongOnly||wrong.has(q.id))&&((q.q+" "+q.c+" "+q.o.join(" ")).toLowerCase().includes($("search").value.trim().toLowerCase()))&&($("type").value==="all"||q.t===$("type").value));if($("order").value==="random")a=shuffled(a);if($("order").value==="wrong")a.sort((x,y)=>(wrong.has(y.id)?1:0)-(wrong.has(x.id)?1:0));return a}
+function renderFilters(){$("filters").innerHTML=categories.map(c=>'<button class="'+(c===current?'active':'')+'" data-c="'+c.replace(/"/g,'&quot;')+'">'+c+'</button>').join('');$("filters").querySelectorAll('button').forEach(b=>b.onclick=()=>{current=b.dataset.c;renderFilters();render()})}
+function esc(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function render(){let arr=filtered();$("list").innerHTML=arr.length?arr.map(q=>{let picked=answers[q.id]||[];return '<article class="question" id="q'+q.id+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span><span class="pill">'+q.t+'题</span><span>原文专题题库 · '+(q.id+1)+'</span></div><h2>'+esc(q.q)+'</h2><div class="small">'+(q.t==="多选"?"多选题：请选择所有正确项":"单选题：请选择一项")+'</div><div class="options">'+q.o.map((o,i)=>'<label class="opt '+(seen.has(q.id)?(q.a.includes(i)?'correct':picked.includes(i)?'wrong':''):'')+'"><input type="'+(q.t==="多选"?"checkbox":"radio")+'" name="q'+q.id+'" value="'+i+'" '+(picked.includes(i)?'checked':'')+' '+(seen.has(q.id)?'disabled':'')+'><span><b>'+String.fromCharCode(65+i)+'.</b> '+esc(o)+'</span></label>').join('')+'</div><div class="actions"><button class="action primary" data-check="'+q.id+'" '+(seen.has(q.id)?'disabled':'')+'>提交答案</button><button class="action" data-clear="'+q.id+'">清空选择</button><button class="action" data-again="'+q.id+'">标记/取消错题</button></div><div class="feedback '+(seen.has(q.id)?'show '+(q.a.slice().sort().join(',')===picked.slice().sort().join(',')?'good':'bad'):'')+'"><strong>'+(seen.has(q.id)?(q.a.slice().sort().join(',')===picked.slice().sort().join(',')?'回答正确':'正确答案：'+q.a.map(i=>String.fromCharCode(65+i)).join('、')):'')+'</strong>'+esc(q.e)+'</div></article>'}).join(''):'<div class="panel empty">当前筛选下没有题目。试试其他专题或清除搜索词。</div>';document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>check(+b.dataset.check));document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{delete answers[b.dataset.clear];render()});document.querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{let id=+b.dataset.again;wrong.has(id)?wrong.delete(id):wrong.add(id);save();updateStats();render()});updateStats()}
+function check(id){let q=Q[id],inputs=[...document.querySelectorAll('input[name="q'+id+'"]:checked')];answers[id]=inputs.map(x=>+x.value);seen.add(id);let correct=q.a.slice().sort().join(',')===answers[id].slice().sort().join(',');if(correct)wrong.delete(id);else wrong.add(id);save();render()}
+function save(){try{localStorage.setItem('kuangbeiQuizStateV1',JSON.stringify({seen:[...seen],wrong:[...wrong],answers}))}catch{}}
+function load(){try{let x=JSON.parse(localStorage.getItem('kuangbeiQuizStateV1')||'{}');seen=new Set(x.seen||[]);wrong=new Set(x.wrong||[]);answers=x.answers||{}}catch{}}
+function updateStats(){let done=seen.size,correct=[...seen].filter(id=>Q[id].a.slice().sort().join(',')===(answers[id]||[]).slice().sort().join(',')).length;$("stats").textContent='题目 '+Q.length+' 道 · 已作答 '+done+' · 错题 '+wrong.size+' · 当前正确 '+correct;$("progressBar").style.width=(done/Q.length*100)+'%'}
+$("search").addEventListener('input',render);$("type").addEventListener('change',render);$("order").addEventListener('change',render);$("wrongOnly").onclick=()=>{wrongOnly=!wrongOnly;$("wrongOnly").textContent=wrongOnly?'显示全部题目':'只练错题';render()};$("reset").onclick=()=>{if(confirm('清除本机保存的答题进度与错题记录？')){seen=new Set();wrong=new Set();answers={};save();render()}};load();renderFilters();render();
+</script></body></html>
