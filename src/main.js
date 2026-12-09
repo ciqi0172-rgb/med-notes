@@ -27,8 +27,8 @@ const els = {
 
 const DOCS = [
   { key: 'mindmap', name: '思维导图', indexUrl: './assets/search-index.json', contentUrl: './assets/content.html' },
-  { key: 'kuangbei', name: '狂背', indexUrl: './assets/kuangbei-index.json?v=search-target-fix-20261209', contentUrl: './assets/kuangbei-content.html?v=mdr-row-anchor-20261209' },
-  { key: 'recall', name: '狂背自检', indexUrl: './assets/kuangbei-index.json?v=recall-search-target-fix-20261209', contentUrl: './assets/kuangbei-content.html?v=recall-mdr-row-anchor-20261209' },
+  { key: 'kuangbei', name: '狂背', indexUrl: './assets/kuangbei-index.json?v=mdr-row-anchor-20261209', contentUrl: './assets/kuangbei-content.html?v=mdr-row-anchor-20261209' },
+  { key: 'recall', name: '狂背自检', indexUrl: './assets/kuangbei-index.json?v=recall-mdr-row-anchor-20261209', contentUrl: './assets/kuangbei-content.html?v=recall-mdr-row-anchor-20261209' },
   { key: 'foundation', name: '基础学科自检', indexUrl: './assets/kuangbei-foundation-index.json?v=foundation-outline-fix-20261117', contentUrl: './assets/kuangbei-foundation-content.html?v=foundation-outline-fix-20261117' },
 ];
 
